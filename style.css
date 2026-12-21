@@ -16,17 +16,13 @@ body{background:radial-gradient(120% 90% at 50% 110%,color-mix(in srgb,var(--hue
 .name{font-size:2rem;font-weight:700}
 .desc{color:var(--mute);margin-top:2px}
 .hint{color:var(--mute);font-size:.95rem;text-align:right}
-#play{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px}
-#play.open{display:flex}
-#play .bar{color:var(--mute)}
-canvas{background:#0e1230;border-radius:16px;max-width:92vw;max-height:70vh}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:#14183a;padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s;z-index:30}
 #toast.show{opacity:1}
 :focus-visible{outline:3px solid var(--accent)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (max-width:600px){.tile{width:150px;height:150px;font-size:60px}.hint{display:none}.top{padding:16px 20px}.info{padding:0 20px 22px}}
-#play iframe{width:min(96vw,1100px);height:72vh;border:0;border-radius:16px;background:#fff}
-#back{font:inherit;font-weight:600;color:var(--ink);background:#ffffff1f;border:0;border-radius:999px;padding:8px 18px;cursor:pointer}
+
+/* Boot screen */
 #boot{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;background:radial-gradient(70% 60% at 50% 55%,#2a3380 0%,var(--bg) 70%);transition:opacity .7s}
 #boot.gone{opacity:0;pointer-events:none}
 #boot[hidden],#boot [hidden]{display:none}
