@@ -1,12 +1,12 @@
-/* Boot screen: power-on prompt, then flowing pink light, logo + chime, a flash, and the home screen.
-   Change TOTAL to make the boot longer or shorter (in milliseconds). */
+/* Boot screen: starts on its own. Flowing pink light, the logo drops in from the top and shines,
+   a flash, then the home screen. Change TOTAL to make it longer or shorter (milliseconds). */
 var booting = true;
 (function () {
   const el = id => document.getElementById(id);
-  const boot = el('boot'), power = el('bootPower'), run = el('bootRun'), cv = el('bootCanvas'), flash = el('bootFlash');
+  const boot = el('boot'), cv = el('bootCanvas'), flash = el('bootFlash');
   try { if (sessionStorage.getItem('chg-booted')) { boot.hidden = true; booting = false; return; } } catch (e) {}
-  let started = false, finished = false, raf = 0;
-  const TOTAL = 5200;
+  let finished = false, raf = 0;
+  const TOTAL = 4600;
 
   // Flowing ribbons of light and floating dust
   function waves() {
@@ -42,11 +42,14 @@ var booting = true;
     })(t0);
   }
 
-  // Startup sound: a soft swell, then bell notes as the logo appears
-  // (browsers only allow sound after a key press or tap, which is why there is a power-on screen)
+  // Startup sound: soft swell, bell notes as the logo lands, sparkle on the shine.
+  // Browsers block sound until the visitor has clicked or pressed a key on the site,
+  // so if sound isn't allowed yet, it is skipped instead of playing late.
   function chime() {
     try {
-      const A = new (window.AudioContext || window.webkitAudioContext)(), t = A.currentTime;
+      const A = new (window.AudioContext || window.webkitAudioContext)();
+      A.resume && A.resume().catch(() => {});
+      const t = A.currentTime;
       const tone = (f, start, dur, peak) => {
         const o = A.createOscillator(), g = A.createGain();
         o.type = 'sine'; o.frequency.value = f;
@@ -55,8 +58,10 @@ var booting = true;
         g.gain.exponentialRampToValueAtTime(0.0001, t + start + dur);
         o.connect(g).connect(A.destination); o.start(t + start); o.stop(t + start + dur + .05);
       };
-      [130.81, 196, 261.63, 329.63].forEach((f, i) => tone(f, .1 + i * .1, 3.6, .07));
-      [[880, 1.3], [1318.5, 1.45], [1760, 1.6]].forEach(([f, s]) => tone(f, s, 2.6, .09));
+      [130.81, 196, 261.63, 329.63].forEach((f, i) => tone(f, .1 + i * .1, 3.8, .07));
+      [[880, 2.0], [1318.5, 2.15], [1760, 2.3]].forEach(([f, s]) => tone(f, s, 2.6, .09));
+      [[2093, 2.5], [2637, 2.65], [3136, 2.8]].forEach(([f, s]) => tone(f, s, 1.6, .04));
+      setTimeout(() => { if (A.state !== 'running') A.close().catch(() => {}); }, 250);
     } catch (e) {}
   }
 
@@ -70,20 +75,27 @@ var booting = true;
     }, 260);
   }
 
-  function start() {
-    if (started) return; started = true;
-    power.hidden = true; run.hidden = false; cv.hidden = false;
-    chime(); waves();
+  function run() {
+    if (finished) return;
+    boot.classList.add('run');
+    chime();
     setTimeout(finish, TOTAL);
   }
 
-  const onInput = () => (started ? finish() : start());   // first press powers on, a later press skips
-  addEventListener('keydown', onInput);
-  boot.addEventListener('pointerdown', onInput);
+  // Start right away. The logo animation waits for its font so it doesn't jump.
+  waves();
+  const fontReady = (document.fonts && document.fonts.load)
+    ? Promise.race([document.fonts.load('1em Lobster'), new Promise(r => setTimeout(r, 1500))])
+    : Promise.resolve();
+  fontReady.then(run, run);
+
+  // Any key, tap or controller button skips ahead
+  addEventListener('keydown', finish);
+  boot.addEventListener('pointerdown', finish);
   (function padWatch() {
     if (finished) return;
     const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
-    if (pads.some(p => p.buttons.some(b => b.pressed))) { started ? finish() : start(); return setTimeout(padWatch, 400); }
+    if (pads.some(p => p.buttons.some(b => b.pressed))) return finish();
     requestAnimationFrame(padWatch);
   })();
 })();
