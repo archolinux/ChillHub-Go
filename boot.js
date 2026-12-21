@@ -13,15 +13,10 @@ var booting = true;
     { at: 2500, pct: 100, msg: () => 'Ready to chill' }
   ];
 
-  // Logo letters drop in one by one
+  // Logo: Chill [Hub] Go, each part drops in
   const logo = el('bootLogo');
-  [...'Chill Hub Go'].forEach((ch, i) => {
-    const s = document.createElement('span');
-    s.textContent = ch === ' ' ? '' : ch;
-    if (ch === ' ') s.className = 'sp';
-    s.style.animationDelay = (i * 0.07) + 's';
-    logo.appendChild(s);
-  });
+  logo.innerHTML = '<span>Chill</span><span class="pill">Hub</span><span class="go">Go</span>';
+  [...logo.children].forEach((s, i) => s.style.animationDelay = (i * 0.25) + 's');
 
   // Startup chime (browsers only allow sound after a key press or tap, which is why there is a power-on screen)
   function chime() {
