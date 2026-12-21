@@ -4,6 +4,7 @@ var booting = true;
 (function () {
   const el = id => document.getElementById(id);
   const boot = el('boot'), power = el('bootPower'), run = el('bootRun');
+  try { if (sessionStorage.getItem('chg-booted')) { boot.hidden = true; booting = false; return; } } catch (e) {}
   let started = false, finished = false;
 
   const BOOT_STEPS = [
@@ -40,6 +41,7 @@ var booting = true;
   function finish() {
     if (finished) return; finished = true;
     el('bootFill').style.width = '100%';
+    try { sessionStorage.setItem('chg-booted', '1'); } catch (e) {}
     boot.classList.add('gone'); booting = false;
     setTimeout(() => boot.hidden = true, 800);
   }
