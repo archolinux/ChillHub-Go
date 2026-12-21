@@ -40,18 +40,26 @@ body{background:radial-gradient(120% 90% at 50% 110%,color-mix(in srgb,var(--hue
 /* Boot screen */
 #boot{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;overflow:hidden;background:radial-gradient(70% 60% at 50% 55%,#2a0a20 0%,var(--bg) 70%);transition:opacity .7s}
 #boot.gone{opacity:0;pointer-events:none}
-#boot[hidden],#boot [hidden]{display:none}
+#boot[hidden]{display:none}
 #bootCanvas{position:absolute;inset:0;width:100%;height:100%}
 #boot::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(75% 75% at 50% 50%,transparent 40%,rgba(0,0,0,.75) 100%)}
-#bootPower,#bootRun{position:relative;z-index:2}
-#boot p{color:var(--mute);margin:14px 0 0;min-height:1.5em}
-.pwr{width:64px;height:64px;margin:0 auto;border-radius:50%;border:4px solid var(--accent);position:relative;animation:breathe 2.4s ease-in-out infinite}
-.pwr::after{content:"";position:absolute;left:50%;top:-6px;width:4px;height:26px;margin-left:-2px;background:var(--accent);border-radius:2px;box-shadow:0 0 0 6px var(--bg)}
-@keyframes breathe{50%{box-shadow:0 0 28px 2px color-mix(in srgb,var(--accent) 55%,transparent)}}
-#bootRun{opacity:0;animation:logoIn 1.8s cubic-bezier(.2,.7,.2,1) 1.3s forwards}
-@keyframes logoIn{from{opacity:0;transform:scale(.94);filter:blur(10px)}to{opacity:1;transform:none;filter:blur(0)}}
-#bootLogo{margin:0;font-family:'Lobster','Fredoka',cursive;font-weight:400;font-size:clamp(2.8rem,11vw,5.5rem);line-height:1.1;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.18em;text-shadow:0 0 32px rgba(255,95,192,.7)}
-#bootLogo .pill{box-shadow:0 0 44px rgba(255,95,192,.8)}
-#bootLogo .go{font-size:.45em;color:var(--mute);align-self:flex-end;margin-bottom:.3em}
 #bootFlash{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,#fff 0%,#ffd1ec 50%,#ff5fc0 100%);transition:opacity .25s ease-out}
 #bootFlash.on{opacity:.9}
+
+/* Boot logo: drops in from the top center, then shines */
+#bootRun{position:relative;z-index:2;opacity:0}
+#boot.run #bootRun{animation:dropIn 1.4s cubic-bezier(.22,.9,.28,1.12) .8s forwards}
+@keyframes dropIn{0%{opacity:0;transform:translateY(-62vh)}12%{opacity:1}100%{opacity:1;transform:none}}
+#bootLogo{margin:0;font-family:'Lobster','Fredoka',cursive;font-weight:400;font-size:clamp(2.8rem,11vw,5.5rem);line-height:1.1;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.18em;filter:drop-shadow(0 0 22px rgba(255,95,192,.75))}
+#boot.run #bootLogo{animation:glowPulse 1.1s ease-in-out 2.4s}
+@keyframes glowPulse{50%{filter:drop-shadow(0 0 44px rgba(255,255,255,.95))}}
+
+#bootLogo .t{--base:#ffe3f3;display:inline-block;color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(105deg,var(--base) 0%,var(--base) 40%,#fff 50%,var(--base) 60%,var(--base) 100%);background-size:300% 100%;background-position:100% 0}
+#bootLogo .go{--base:#d6b9cd;font-size:.45em;align-self:flex-end;margin-bottom:.3em}
+#boot.run #bootLogo .t{animation:shineText 1s ease-in-out forwards;animation-delay:calc(2.4s + var(--d))}
+@keyframes shineText{to{background-position:0% 0}}
+
+#bootLogo .pill{position:relative;overflow:hidden;display:inline-block}
+#bootLogo .pill::after{content:"";position:absolute;top:0;bottom:0;left:0;width:100%;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%);transform:translateX(-130%)}
+#boot.run #bootLogo .pill::after{animation:sweep .9s ease-in-out forwards;animation-delay:calc(2.4s + var(--d))}
+@keyframes sweep{to{transform:translateX(130%)}}
