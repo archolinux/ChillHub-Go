@@ -1,38 +1,53 @@
-:root{--bg:#14183a;--ink:#eaf2ff;--mute:#9fb0e0;--accent:#7fe3d0;--hue:#4a7bff;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#0d0a0f;--ink:#ffffff;--mute:#d6b9cd;--accent:#ff5fc0;--hue:#ff5fc0;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden}
-body{background:radial-gradient(120% 90% at 50% 110%,color-mix(in srgb,var(--hue) 55%,var(--bg)) 0%,var(--bg) 60%);color:var(--ink);font-family:'Fredoka',system-ui,sans-serif;transition:background .5s;user-select:none}
-.top{display:flex;justify-content:space-between;align-items:center;padding:20px 32px;font-weight:600}
-.brand{font-size:1.4rem;letter-spacing:.02em}
+body{background:radial-gradient(120% 90% at 50% 110%,color-mix(in srgb,var(--hue) 45%,var(--bg)) 0%,var(--bg) 60%);color:var(--ink);font-family:'Fredoka',system-ui,sans-serif;transition:background .5s;user-select:none}
+
+/* Top bar */
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 32px;font-weight:600}
+.brand{display:flex;align-items:center;gap:8px;font-family:'Lobster','Fredoka',cursive;font-weight:400;font-size:1.9rem;line-height:1}
+.pill{background:var(--accent);color:#fff;padding:.05em .35em .12em;border-radius:.4em}
+.brand .go{font-size:.65em;color:var(--mute)}
 .status{display:flex;gap:16px;align-items:center;color:var(--mute)}
 .batt{width:30px;height:14px;border:2px solid var(--mute);border-radius:4px;position:relative}
 .batt::before{content:"";position:absolute;inset:2px 6px 2px 2px;background:var(--accent);border-radius:1px}
 .batt::after{content:"";position:absolute;right:-5px;top:3px;width:3px;height:4px;background:var(--mute);border-radius:0 2px 2px 0}
+
+/* Game tiles */
 .stage{position:absolute;left:0;right:0;top:90px;bottom:110px;display:flex;align-items:center;overflow:hidden}
 .track{display:flex;gap:28px;transition:transform .35s cubic-bezier(.2,.8,.2,1);will-change:transform}
-.tile{flex:none;width:210px;height:210px;border-radius:30px;display:grid;place-items:center;font-size:84px;cursor:pointer;background:linear-gradient(145deg,color-mix(in srgb,var(--c) 85%,white),var(--c));opacity:.6;transform:scale(.9);transition:transform .25s,opacity .25s,box-shadow .25s}
-.tile.on{opacity:1;transform:scale(1.18);box-shadow:0 0 0 5px var(--accent),0 24px 50px rgba(0,0,0,.45)}
+.tile{flex:none;width:210px;height:210px;border-radius:30px;display:grid;place-items:center;font-size:84px;cursor:pointer;background:linear-gradient(145deg,color-mix(in srgb,var(--c) 80%,white),var(--c));opacity:.6;transform:scale(.9);transition:transform .25s,opacity .25s,box-shadow .25s}
+.tile.on{opacity:1;transform:scale(1.18);box-shadow:0 0 0 5px #fff,0 24px 50px rgba(0,0,0,.55)}
+
+/* Bottom info */
 .info{position:absolute;left:0;right:0;bottom:0;padding:0 32px 26px;display:flex;justify-content:space-between;align-items:end;gap:16px}
 .name{font-size:2rem;font-weight:700}
 .desc{color:var(--mute);margin-top:2px}
 .hint{color:var(--mute);font-size:.95rem;text-align:right}
-#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:#14183a;padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s;z-index:30}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:#0d0a0f;padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s;z-index:30}
 #toast.show{opacity:1}
 :focus-visible{outline:3px solid var(--accent)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-@media (max-width:600px){.tile{width:150px;height:150px;font-size:60px}.hint{display:none}.top{padding:16px 20px}.info{padding:0 20px 22px}}
+@media (max-width:600px){.tile{width:150px;height:150px;font-size:60px}.hint{display:none}.top{padding:14px 20px}.brand{font-size:1.5rem}.info{padding:0 20px 22px}}
+
+/* Game overlay */
+#play{position:fixed;inset:0;z-index:10;background:#000}
+#play[hidden]{display:none}
+#frame{display:block;width:100%;height:100%;border:0}
+#home{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:11;font:inherit;font-weight:600;color:#fff;background:var(--accent);border:0;border-radius:999px;padding:8px 18px;cursor:pointer}
+#home:hover{filter:brightness(1.1)}
 
 /* Boot screen */
-#boot{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;background:radial-gradient(70% 60% at 50% 55%,#2a3380 0%,var(--bg) 70%);transition:opacity .7s}
+#boot{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;background:radial-gradient(70% 60% at 50% 55%,#4a1238 0%,var(--bg) 70%);transition:opacity .7s}
 #boot.gone{opacity:0;pointer-events:none}
 #boot[hidden],#boot [hidden]{display:none}
 #boot p{color:var(--mute);margin:14px 0 0;min-height:1.5em}
 .pwr{width:64px;height:64px;margin:0 auto;border-radius:50%;border:4px solid var(--accent);position:relative;animation:breathe 2.4s ease-in-out infinite}
 .pwr::after{content:"";position:absolute;left:50%;top:-6px;width:4px;height:26px;margin-left:-2px;background:var(--accent);border-radius:2px;box-shadow:0 0 0 6px var(--bg)}
 @keyframes breathe{50%{box-shadow:0 0 28px 2px color-mix(in srgb,var(--accent) 55%,transparent)}}
-#bootLogo{margin:0;font-size:clamp(2.6rem,10vw,5.5rem);font-weight:700;display:flex;justify-content:center;flex-wrap:wrap}
+#bootLogo{margin:0;font-family:'Lobster','Fredoka',cursive;font-weight:400;font-size:clamp(2.8rem,11vw,5.5rem);line-height:1.1;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.18em}
 #bootLogo span{display:inline-block;opacity:0;transform:translateY(14px);animation:drop .6s cubic-bezier(.2,.8,.2,1) forwards}
-#bootLogo .sp{width:.3em}
+#bootLogo .go{font-size:.45em;color:var(--mute);align-self:flex-end;margin-bottom:.3em}
 @keyframes drop{to{opacity:1;transform:none}}
-.loadbar{width:min(300px,70vw);height:8px;margin:26px auto 0;background:#ffffff1f;border-radius:99px;overflow:hidden}
+.loadbar{width:min(300px,70vw);height:8px;margin:26px auto 0;background:#ffffff26;border-radius:99px;overflow:hidden}
 .loadbar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .5s ease}
