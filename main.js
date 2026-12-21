@@ -20,9 +20,22 @@ function pick(i){
 
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
 
+function openGame(url){
+  const f = $('frame');
+  f.onload = () => { try { f.contentWindow.focus(); } catch (e) {} };
+  f.src = url;
+  $('play').hidden = false;
+}
+function closeGame(){
+  const f = $('frame');
+  f.onload = null; f.src = 'about:blank';
+  $('play').hidden = true;
+}
+$('home').onclick = closeGame;
+
 function launch(){
   const g = GAMES[sel];
-  if (g.type==='file') location.href = g.url;
+  if (g.type==='file') openGame(g.url);
   else if (g.type==='link'){
     if (g.url.includes('YOUR-')) return toast('Add your Chill Hub link in games.js');
     window.open(g.url,'_blank','noopener');
@@ -30,24 +43,27 @@ function launch(){
 }
 
 addEventListener('keydown', e=>{
-  if (booting) return;
+  if (booting || !$('play').hidden) return;
   if (e.key==='ArrowRight') pick(sel+1);
   else if (e.key==='ArrowLeft') pick(sel-1);
   else if (e.key==='Enter' || e.key===' ') launch();
 });
 
-/* Gamepad: D-pad / left stick to move, A to play */
+/* Gamepad: D-pad / left stick to move, A to play, Select (Back) to leave a game */
 const held = {};
 function press(k,down,fn){ if(down&&!held[k]) fn(); held[k]=down; }
 (function poll(){
-  const gp = (navigator.getGamepads?navigator.getGamepads():[])[0] ||
-             [...(navigator.getGamepads?navigator.getGamepads():[])].find(Boolean);
-  if (gp){
+  const pads = navigator.getGamepads ? [...navigator.getGamepads()] : [];
+  const gp = pads[0] || pads.find(Boolean);
+  if (gp && !booting){
     const b = gp.buttons, ax = gp.axes[0]||0;
-    if (booting) { requestAnimationFrame(poll); return; }
-    press('r', b[15]?.pressed || ax>.6, ()=>pick(sel+1));
-    press('l', b[14]?.pressed || ax<-.6, ()=>pick(sel-1));
-    press('a', b[0]?.pressed, ()=>launch());
+    if ($('play').hidden){
+      press('r', b[15]?.pressed || ax>.6, ()=>pick(sel+1));
+      press('l', b[14]?.pressed || ax<-.6, ()=>pick(sel-1));
+      press('a', b[0]?.pressed, ()=>launch());
+    } else {
+      press('s', b[8]?.pressed, closeGame);
+    }
   }
   requestAnimationFrame(poll);
 })();
