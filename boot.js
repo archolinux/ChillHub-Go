@@ -1,55 +1,80 @@
-/* Boot screen: power-on prompt, logo + chime, loading messages, then the home screen.
-   Edit BOOT_STEPS to change the messages. */
+/* Boot screen: power-on prompt, then flowing pink light, logo + chime, a flash, and the home screen.
+   Change TOTAL to make the boot longer or shorter (in milliseconds). */
 var booting = true;
 (function () {
   const el = id => document.getElementById(id);
-  const boot = el('boot'), power = el('bootPower'), run = el('bootRun');
+  const boot = el('boot'), power = el('bootPower'), run = el('bootRun'), cv = el('bootCanvas'), flash = el('bootFlash');
   try { if (sessionStorage.getItem('chg-booted')) { boot.hidden = true; booting = false; return; } } catch (e) {}
-  let started = false, finished = false;
+  let started = false, finished = false, raf = 0;
+  const TOTAL = 5200;
 
-  const BOOT_STEPS = [
-    { at: 900,  pct: 35,  msg: () => (navigator.getGamepads && [...navigator.getGamepads()].some(Boolean)) ? 'Controller connected' : 'Keyboard and touch ready' },
-    { at: 1700, pct: 70,  msg: () => 'Loading ' + GAMES.length + ' games' },
-    { at: 2500, pct: 100, msg: () => 'Ready to chill' }
-  ];
+  // Flowing ribbons of light and floating dust
+  function waves() {
+    const c = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2), t0 = performance.now();
+    let w = 0, h = 0;
+    const size = () => { w = cv.width = Math.round(innerWidth * dpr); h = cv.height = Math.round(innerHeight * dpr); };
+    size(); addEventListener('resize', size);
+    const dots = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + .4, v: Math.random() * .02 + .006, p: Math.random() * 6 }));
+    const cols = ['255,95,192', '194,53,143', '255,155,217', '255,255,255', '255,95,192'];
+    (function frame(now) {
+      const t = (now - t0) / 1000, fade = Math.min(t / 1.4, 1);
+      c.globalCompositeOperation = 'source-over'; c.fillStyle = '#0d0a0f'; c.fillRect(0, 0, w, h);
+      c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.lineJoin = 'round';
+      cols.forEach((col, k) => {
+        [[46, .035], [20, .05], [5, .14]].forEach(([lw, a]) => {
+          c.beginPath();
+          for (let x = 0; x <= w + 20; x += 16 * dpr) {
+            const n = x / w;
+            const y = h * (.5 + .11 * Math.sin(n * 3.2 + t * .45 + k * .8) + .07 * Math.sin(n * 6.1 - t * .3 + k * 1.9)) + (k - 2) * h * .04;
+            x ? c.lineTo(x, y) : c.moveTo(x, y);
+          }
+          c.lineWidth = lw * dpr * (1 + k * .15);
+          c.strokeStyle = 'rgba(' + col + ',' + (a * fade * (col === '255,255,255' ? .5 : 1)) + ')';
+          c.stroke();
+        });
+      });
+      dots.forEach(d => {
+        const y = (((d.y - t * d.v) % 1) + 1) % 1, tw = .35 + .65 * Math.abs(Math.sin(t * .8 + d.p));
+        c.fillStyle = 'rgba(255,220,240,' + (.55 * tw * fade) + ')';
+        c.beginPath(); c.arc(d.x * w, y * h, d.r * dpr, 0, 6.283); c.fill();
+      });
+      raf = requestAnimationFrame(frame);
+    })(t0);
+  }
 
-  // Logo: Chill [Hub] Go, each part drops in
-  const logo = el('bootLogo');
-  logo.innerHTML = '<span>Chill</span><span class="pill">Hub</span><span class="go">Go</span>';
-  [...logo.children].forEach((s, i) => s.style.animationDelay = (i * 0.25) + 's');
-
-  // Startup chime (browsers only allow sound after a key press or tap, which is why there is a power-on screen)
+  // Startup sound: a soft swell, then bell notes as the logo appears
+  // (browsers only allow sound after a key press or tap, which is why there is a power-on screen)
   function chime() {
     try {
       const A = new (window.AudioContext || window.webkitAudioContext)(), t = A.currentTime;
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      const tone = (f, start, dur, peak) => {
         const o = A.createOscillator(), g = A.createGain();
         o.type = 'sine'; o.frequency.value = f;
-        g.gain.setValueAtTime(0, t + i * .16);
-        g.gain.linearRampToValueAtTime(.18, t + i * .16 + .04);
-        g.gain.exponentialRampToValueAtTime(.001, t + i * .16 + 1.1);
-        o.connect(g).connect(A.destination); o.start(t + i * .16); o.stop(t + i * .16 + 1.2);
-      });
+        g.gain.setValueAtTime(0.0001, t + start);
+        g.gain.exponentialRampToValueAtTime(peak, t + start + dur * .35);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + start + dur);
+        o.connect(g).connect(A.destination); o.start(t + start); o.stop(t + start + dur + .05);
+      };
+      [130.81, 196, 261.63, 329.63].forEach((f, i) => tone(f, .1 + i * .1, 3.6, .07));
+      [[880, 1.3], [1318.5, 1.45], [1760, 1.6]].forEach(([f, s]) => tone(f, s, 2.6, .09));
     } catch (e) {}
   }
 
   function finish() {
     if (finished) return; finished = true;
-    el('bootFill').style.width = '100%';
     try { sessionStorage.setItem('chg-booted', '1'); } catch (e) {}
-    boot.classList.add('gone'); booting = false;
-    setTimeout(() => boot.hidden = true, 800);
+    flash.classList.add('on');
+    setTimeout(() => {
+      boot.classList.add('gone'); booting = false; cancelAnimationFrame(raf);
+      setTimeout(() => boot.hidden = true, 800);
+    }, 260);
   }
 
   function start() {
     if (started) return; started = true;
-    power.hidden = true; run.hidden = false;
-    chime();
-    BOOT_STEPS.forEach(s => setTimeout(() => {
-      if (finished) return;
-      el('bootFill').style.width = s.pct + '%'; el('bootMsg').textContent = s.msg();
-    }, s.at));
-    setTimeout(finish, 3200);
+    power.hidden = true; run.hidden = false; cv.hidden = false;
+    chime(); waves();
+    setTimeout(finish, TOTAL);
   }
 
   const onInput = () => (started ? finish() : start());   // first press powers on, a later press skips
