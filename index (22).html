@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chill Hub Go</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="boot">
+  <div id="bootPower"><div class="pwr"></div><p>Press any key or tap to power on</p></div>
+  <div id="bootRun" hidden><h1 id="bootLogo" aria-label="Chill Hub Go"></h1><div class="loadbar"><i id="bootFill"></i></div><p id="bootMsg"></p></div>
+</div>
+<header class="top"><div class="brand">Chill Hub Go</div><div class="status"><span id="clock"></span><span class="batt"></span></div></header>
+<main class="stage"><div class="track" id="track"></div></main>
+<footer class="info"><div><div class="name" id="name"></div><div class="desc" id="desc"></div></div><div class="hint">Arrows or D-pad to move<br>Enter or A to play · Esc or B to go back</div></footer>
+<div id="play"><div class="bar" id="bar"></div><div id="stageGame"></div><button id="back">Back to home</button></div>
+<div id="toast"></div>
+<script src="snake.js"></script>
+<script src="games.js"></script>
+<script src="boot.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
