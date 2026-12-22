@@ -34,6 +34,7 @@ function closeGame(){
 $('home').onclick = closeGame;
 
 function launch(){
+  if (locked) return;
   const g = GAMES[sel];
   if (g.type==='file') openGame(g.url);
   else if (g.type==='link'){
@@ -43,7 +44,7 @@ function launch(){
 }
 
 addEventListener('keydown', e=>{
-  if (booting || !$('play').hidden) return;
+  if (booting || locked || !$('play').hidden) return;
   if (e.key==='ArrowRight') pick(sel+1);
   else if (e.key==='ArrowLeft') pick(sel-1);
   else if (e.key==='Enter' || e.key===' ') launch();
@@ -55,7 +56,7 @@ function press(k,down,fn){ if(down&&!held[k]) fn(); held[k]=down; }
 (function poll(){
   const pads = navigator.getGamepads ? [...navigator.getGamepads()] : [];
   const gp = pads[0] || pads.find(Boolean);
-  if (gp && !booting){
+  if (gp && !booting && !locked){
     const b = gp.buttons, ax = gp.axes[0]||0;
     if ($('play').hidden){
       press('r', b[15]?.pressed || ax>.6, ()=>pick(sel+1));
