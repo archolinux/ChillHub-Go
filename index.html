@@ -13,13 +13,25 @@
   <div id="bootRun"><h1 id="bootLogo" aria-label="Chill Hub Go"><span class="t" style="--d:0s">Chill</span><span class="pill" style="--d:.15s">Hub</span><span class="t go" style="--d:.3s">Go</span></h1></div>
   <div id="bootFlash"></div>
 </div>
-<header class="top"><div class="brand"><span>Chill</span><span class="pill">Hub</span><span class="go">Go</span></div><div class="status"><span id="clock"></span><span class="batt"></span></div></header>
+<div id="login">
+  <h1>Welcome to Chill Hub Go</h1>
+  <p class="sub">Who's playing?</p>
+  <div id="profiles"></div>
+  <p id="loginMsg"></p>
+  <div id="loginHint">Arrows or D-pad to move · Enter or A to select</div>
+</div>
+<header class="top"><div class="brand"><span>Chill</span><span class="pill">Hub</span><span class="go">Go</span></div><div class="status"><span id="userChip" class="who" hidden><b id="userName"></b><button id="signout">Sign out</button></span><span id="clock"></span><span class="batt"></span></div></header>
 <main class="stage"><div class="track" id="track"></div></main>
 <footer class="info"><div><div class="name" id="name"></div><div class="desc" id="desc"></div></div><div class="hint">Arrows or D-pad to move<br>Enter or A to play</div></footer>
 <div id="play" hidden><iframe id="frame" title="Game" allow="autoplay; gamepad; fullscreen"></iframe><button id="home">Home</button></div>
 <div id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
 <script src="games.js"></script>
 <script src="boot.js"></script>
+<script src="login.js"></script>
 <script src="main.js"></script>
 </body>
 </html>
